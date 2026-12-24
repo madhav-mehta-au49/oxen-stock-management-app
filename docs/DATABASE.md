@@ -70,7 +70,7 @@
 - **Legacy:** `customerName`/`siteName`/`address`/`contact` are read for old docs.
 
 ### `meta` (system documents)
-- `meta/counters` — `{ challanYear, challanSeq, piYear, piSeq }` for atomic challan + proforma numbering.
+- `meta/counters` — `{ challanYear, challanSeq, piYear, piSeq, qtYear, qtSeq }` for atomic challan + proforma + quotation numbering.
 - `meta/company` — `{ name, tagline, address, phone, gstin, letterheadEnabled }`
   (drives challan PDF + Settings "Company profile").
 
@@ -111,11 +111,32 @@
   `cancelledAt`, `cancelRemarks`) and `convertedAt` + `challanNumber`.
 - **Counters:** `meta/counters` gains `piYear`, `piSeq` (independent of challans).
 
+### `quotations`
+- **Purpose:** General sales quotations for any product (not tied to stock
+  items). **Never affect stock.** Number is `OX/QT/<year>/NNNN` (auto) with a
+  manual override from the form.
+- **Document id:** `OX-QT-<year>-<seq>` (file-safe form of the auto number).
+- **Fields:** `number`, `date`, `billTo` / `shipTo` (`ChallanParty` maps; free
+  text, no customer storage), `sameAsBillTo`, `lines[]`
+  (`{ product, brand, capacity, quantity, price, hsn, gstRate }` — per-line GST %),
+  `revisionCount` (int; each revise increments it, `Revised ×N` badge),
+  `revisedAt`, `notes`, audit fields (`createdBy`/`Name`, `updatedBy`/`Name`) and
+  denormalized totals (`taxableValue`, `totalGst`, `grandTotal`).
+- **Counters:** `meta/counters` gains `qtYear`, `qtSeq` (independent).
+
+### `quotationProducts`
+- **Purpose:** Product types shown in the quotation product dropdown: the 10
+  built-in defaults (Lift Inverter, Luminous Battery, Amaron Quanta Battery,
+  Lithium ion Batteries, Solar Hybrid Inverter, Luminous Home UPS, Online UPS,
+  Battery Rack & Interlinks, Servo stabilizer, Installation & transportation
+  charges) plus any custom product saved from the quotation form.
+- **Fields:** `name`, `hsn`, `createdBy`, `createdByName`, `createdAt`.
+
 ### `auditLog` (append-only)
 - **Purpose:** Immutable "who did what" trail for every create/edit/delete/cancel.
 - **Document id:** auto-ID.
 - **Fields:** `action` ("created" | "updated" | "deleted" | "cancelled"),
-  `entity` ("item" | "challan" | "customer" | "category" | "user"),
+  `entity` ("item" | "challan" | "customer" | "category" | "user" | "proforma" | "quotation"),
   `entityId`, `entityLabel`, `userId`, `userName`, `remarks`, `at` (timestamp).
 - **Note:** written inside the same transaction/batch as the change; never updated
   or deleted (rules enforce this). Read by admins in Settings → Audit log.

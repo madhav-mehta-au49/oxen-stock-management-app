@@ -60,6 +60,10 @@ service cloud.firestore {
         perms()['piEdit'] == true || perms()['piDelete'] == true ||
         perms()['piConvert'] == true);
     }
+    function canAddQuotationProduct() {
+      return isActive() && (plain() ||
+        perms()['quotationCreate'] == true || perms()['quotationEdit'] == true);
+    }
 
     // Employee profiles. Anyone signed in may read (small trusted team);
     // you may create/update your own doc; admins manage everyone.
@@ -95,6 +99,19 @@ service cloud.firestore {
       allow create: if hasPerm('piCreate');
       allow update: if canUpdateProforma();
       allow delete: if false;
+    }
+    // General quotations (sell products; never affect stock).
+    match /quotations/{id} {
+      allow read: if isActive();
+      allow create: if hasPerm('quotationCreate');
+      allow update: if hasPerm('quotationEdit');
+      allow delete: if hasPerm('quotationDelete');
+    }
+    // Custom quotation product types saved from the quotation form.
+    match /quotationProducts/{id} {
+      allow read: if isActive();
+      allow create, update: if canAddQuotationProduct();
+      allow delete: if hasPerm('quotationDelete');
     }
 
     // System docs: counters + company profile.

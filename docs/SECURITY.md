@@ -22,7 +22,8 @@
 ### Permission keys
 `itemCreate, itemEdit, itemDelete, viewPrices, stockIn, stockOut, challanCreate,
 challanEdit, challanDelete, allowNegativeStock, piCreate, piEdit, piDelete,
-piConvert, customerCreate, customerEdit, customerDelete, categoryCreate,
+piConvert, quotationCreate, quotationEdit, quotationDelete,
+customerCreate, customerEdit, customerDelete, categoryCreate,
 categoryEdit, categoryDelete, settingsChange`.
 
 ### Role defaults
@@ -101,6 +102,9 @@ For the first cut (a small trusted team) the policy is:
   doc; admins manage everyone.
 - `items` / `challans` create+edit are gated by `hasPerm('itemCreate' | …)`.
 - `proformas` create by `piCreate`; update by `piEdit`/`piDelete`/`piConvert`.
+- `quotations` create by `quotationCreate`, update (revise) by `quotationEdit`,
+  delete by `quotationDelete`; `quotationProducts` write by `quotationCreate`/
+  `quotationEdit`, delete by `quotationDelete`. Both readable by any active user.
 - `categories` / `customers` create/edit/delete are gated by the matching
   permission; `transactions` + `meta` are open to any **active** employee.
 - `auditLog` is **append-only** (create allowed, update/delete denied).

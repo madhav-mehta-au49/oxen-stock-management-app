@@ -274,3 +274,28 @@ including the reason.
 - [x] `flutter analyze` clean; `flutter test` → **50 pass**.
 - [ ] Deploy `firestore.rules` (`firebase deploy --only firestore:rules`).
 - [ ] Device QA on the three new logins (each role sees only its actions).
+
+## General Quotation (added after PI)
+
+Client-requested general quotation for solar products (not tied to stock).
+
+- [x] **Model**: `Quotation` + `QuotationLine` (product, manual brand/capacity,
+      qty, price, HSN, per-line GST %), `revisionCount`, rate-wise helpers;
+      `QuotationProduct.defaults` (10 built-in product types).
+- [x] **Repository**: `OX/QT/<year>/NNNN` via `meta/counters` (`qtYear/qtSeq`) with
+      manual number override; revise keeps the same doc and increments the
+      revision count; delete; custom products saved to `quotationProducts`.
+- [x] **Permissions**: `quotationCreate`, `quotationEdit`, `quotationDelete`;
+      rules for `quotations` + `quotationProducts`.
+- [x] **UI**: dashboard entry tile → quotation list (Revised ×N badge, search),
+      form (quote no./date, manual billing + shipping address, product line
+      sheet with add-new-product, live per-line GST), preview (PDF preview/share,
+      revise, delete).
+- [x] **PDF**: matches sample format with Quote Date/No, Oxen header (GSTIN from
+      settings), hardcoded PAN `CIGPS7859K`, per-line GST columns, footer
+      Taxable / Total GST (or CGST+SGST split when all lines share one rate) /
+      Grand Total, hardcoded Kotak Mahindra Bank details, thank-you note.
+- [x] `flutter analyze` clean; `flutter test` → **79 pass** (quotation model,
+      totals, PDF, plus mobile layout for list/form/revise/preview).
+- [ ] Deploy `firestore.rules` (`--project oxen-stock-management`).
+- [ ] Device QA + release build.

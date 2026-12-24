@@ -19,6 +19,14 @@ class Db {
   static CollectionReference<Map<String, dynamic>> get proformas =>
       instance.collection('proformas');
 
+  /// General quotations (sell products; never affect stock).
+  static CollectionReference<Map<String, dynamic>> get quotations =>
+      instance.collection('quotations');
+
+  /// Custom quotation product types (added from the quotation form).
+  static CollectionReference<Map<String, dynamic>> get quotationProducts =>
+      instance.collection('quotationProducts');
+
   static CollectionReference<Map<String, dynamic>> get users =>
       instance.collection('users');
 

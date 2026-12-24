@@ -9,10 +9,12 @@ import 'package:oxen_solar_stock/core/theme/app_theme.dart';
 import 'package:oxen_solar_stock/models/app_notification.dart';
 import 'package:oxen_solar_stock/models/challan.dart';
 import 'package:oxen_solar_stock/models/proforma.dart';
+import 'package:oxen_solar_stock/models/quotation.dart';
 import 'package:oxen_solar_stock/models/stock_item.dart';
 import 'package:oxen_solar_stock/models/stock_transaction.dart';
 import 'package:oxen_solar_stock/providers/auth_providers.dart';
 import 'package:oxen_solar_stock/providers/notification_providers.dart';
+import 'package:oxen_solar_stock/providers/quotation_providers.dart';
 import 'package:oxen_solar_stock/providers/stock_providers.dart';
 import 'package:oxen_solar_stock/features/auth/login_screen.dart';
 import 'package:oxen_solar_stock/features/challan/challan_form_screen.dart';
@@ -21,6 +23,9 @@ import 'package:oxen_solar_stock/features/challan/challan_preview_screen.dart';
 import 'package:oxen_solar_stock/features/dashboard/dashboard_screen.dart';
 import 'package:oxen_solar_stock/features/proforma/proforma_list_screen.dart';
 import 'package:oxen_solar_stock/features/proforma/proforma_preview_screen.dart';
+import 'package:oxen_solar_stock/features/quotation/quotation_form_screen.dart';
+import 'package:oxen_solar_stock/features/quotation/quotation_list_screen.dart';
+import 'package:oxen_solar_stock/features/quotation/quotation_preview_screen.dart';
 import 'package:oxen_solar_stock/features/settings/settings_screen.dart';
 import 'package:oxen_solar_stock/features/stock/item_detail_screen.dart';
 import 'package:oxen_solar_stock/features/stock/item_form_screen.dart';
@@ -68,6 +73,9 @@ void main() {
           proformasStreamProvider.overrideWith(
             (ref) => Stream.value(const <Proforma>[]),
           ),
+          quotationsStreamProvider.overrideWith(
+            (ref) => Stream.value(const <Quotation>[]),
+          ),
           notificationsProvider.overrideWith(
             (ref) => Stream.value(const <AppNotification>[]),
           ),
@@ -104,6 +112,45 @@ void main() {
   }
 
   final year = DateTime.now().year;
+  final sampleQuote = Quotation(
+    id: 'OX-QT-$year-0001',
+    number: 'OX/QT/$year/0001',
+    date: DateTime(year, 10, 1),
+    billTo: const ChallanParty(
+      name: 'Rameshbhai Patel',
+      address: 'Jamnagar, Gujarat',
+      phone: '9876543210',
+      gstin: '24ABCDE1234F1Z5',
+      contactPerson: 'Rameshbhai',
+    ),
+    shipTo: const ChallanParty(
+      name: 'Rameshbhai Patel',
+      address: 'Jamnagar, Gujarat',
+      phone: '9876543210',
+      gstin: '24ABCDE1234F1Z5',
+      contactPerson: 'Rameshbhai',
+    ),
+    sameAsBillTo: true,
+    revisionCount: 2,
+    lines: const [
+      QuotationLine(
+        product: 'Lift Inverter',
+        brand: 'Luminous',
+        capacity: '6kva 72VDC',
+        quantity: 1,
+        price: 81915,
+        hsn: '8504',
+        gstRate: 18,
+      ),
+      QuotationLine(
+        product: 'Installation & transportation charges',
+        quantity: 1,
+        price: 5000,
+        hsn: '9954',
+        gstRate: 5,
+      ),
+    ],
+  );
 
   final screens = <String, Widget Function()>{
     'Login': () => const LoginScreen(),
@@ -119,6 +166,13 @@ void main() {
     'ProformaList': () => const ProformaListScreen(),
     'ProformaForm': () => const ChallanFormScreen(proformaMode: true),
     'ProformaPreview': () => ProformaPreviewScreen(number: 'OX/PI/$year/0001'),
+    'QuotationList': () => const QuotationListScreen(),
+    'QuotationForm': () => const QuotationFormScreen(),
+    'QuotationFormRevise': () => QuotationFormScreen(existing: sampleQuote),
+    'QuotationPreview': () => QuotationPreviewScreen(
+      quotationId: sampleQuote.id,
+      initial: sampleQuote,
+    ),
     'Settings': () => const SettingsScreen(),
   };
 
