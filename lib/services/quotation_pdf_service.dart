@@ -102,21 +102,20 @@ class QuotationPdfService {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
-                // Quote title + date/no (top-right, as in the quotation format).
-                pw.Align(
-                  alignment: pw.Alignment.topRight,
+                // Quotation title top-center with date/no beneath it.
+                pw.Center(
                   child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    crossAxisAlignment: pw.CrossAxisAlignment.center,
                     children: [
                       pw.Text(
-                        'Quote',
+                        'Quotation',
                         style: pw.TextStyle(
                           font: pw.Font.helveticaBold(),
                           fontSize: 23.2,
                           color: _quoteGrey,
                         ),
                       ),
-                      pw.SizedBox(height: 16),
+                      pw.SizedBox(height: 8),
                       pw.Text(
                         'Date: ${_date(q.date)}',
                         style: pw.TextStyle(

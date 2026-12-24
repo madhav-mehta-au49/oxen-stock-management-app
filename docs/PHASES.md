@@ -327,3 +327,5 @@ Client-requested general quotation for solar products (not tied to stock).
 - [x] Quotation PDF now prints on the same company letterhead pad
       (`assets/brand/letterhead.jpg`) as the delivery challan and proforma
       invoice, keeping the quotation body format; released as **v1.0.16**.
+- [x] Quotation title ("Quotation") centered at the top with date/no beneath it;
+      released as **v1.0.17**.
