@@ -49,6 +49,8 @@ Quotation _quotation({List<QuotationLine>? lines, int revisionCount = 0}) =>
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('quotation line computes amount, GST and description', () {
     const line = QuotationLine(
       product: 'Lift Inverter',

@@ -9,43 +9,33 @@ import '../models/challan.dart';
 import '../models/company_profile.dart';
 import '../models/quotation.dart';
 
-/// Builds and shares the Quotation PDF using the Oxen quotation format:
-/// green header/footer bars, Oxen logo, company details, Quote Date/No block,
-/// Billing/Shipping addresses, grey-header item table with per-line GST,
-/// totals, bank details and thank-you line.
+/// Builds and shares the Quotation PDF on the same company letterhead used by
+/// the delivery challan and proforma invoice, keeping the quotation format:
+/// Quote date/no block, Billing/Shipping addresses, grey-header item table with
+/// per-line GST, totals, bank details and thank-you line.
 class QuotationPdfService {
   const QuotationPdfService._();
 
   static const String pan = 'CIGPS7859K';
 
   // Colours taken from the reference template.
-  static final PdfColor _green = PdfColor.fromInt(0xFFBDD94F);
   static final PdfColor _greyLine = PdfColor.fromInt(0xFF7C7C7C);
   static final PdfColor _rowGrey = PdfColor.fromInt(0xFFE0E0E0);
   static final PdfColor _quoteGrey = PdfColor.fromInt(0xFF636363);
   static final PdfColor _black = PdfColor.fromInt(0xFF000000);
 
-  static pw.MemoryImage? _cachedLogo;
+  static pw.MemoryImage? _cachedLetterhead;
 
-  static Future<pw.MemoryImage?> _logo() async {
-    if (_cachedLogo != null) return _cachedLogo;
-    for (final asset in const [
-      'assets/icon/quotation_Logo.png',
-      'assets/brand/oxen_logo.png',
-    ]) {
-      try {
-        final data = await rootBundle.load(asset);
-        _cachedLogo = pw.MemoryImage(data.buffer.asUint8List());
-        return _cachedLogo;
-      } catch (_) {
-        // Try the next asset.
-      }
-    }
-    return null;
+  static Future<pw.MemoryImage> _letterhead() async {
+    if (_cachedLetterhead != null) return _cachedLetterhead!;
+    final data = await rootBundle.load('assets/brand/letterhead.jpg');
+    final image = pw.MemoryImage(data.buffer.asUint8List());
+    _cachedLetterhead = image;
+    return image;
   }
 
   static Future<Uint8List> build(Quotation q, CompanyProfile company) async {
-    final logo = await _logo();
+    final letterhead = await _letterhead();
     final doc = pw.Document(
       title: 'Quotation ${q.number}',
       author: company.name,
@@ -54,7 +44,7 @@ class QuotationPdfService {
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: pw.EdgeInsets.zero,
-        build: (context) => _page(q, company, logo),
+        build: (context) => _page(q, company, letterhead),
       ),
     );
     return doc.save();
@@ -78,172 +68,92 @@ class QuotationPdfService {
   static pw.Widget _page(
     Quotation q,
     CompanyProfile company,
-    pw.MemoryImage? logo,
+    pw.MemoryImage letterhead,
   ) {
     const pageW = 595.28;
     const pageH = 841.89;
-    const left = 18.0;
-    const contentW = pageW - left * 2;
+    // Same letterhead body area used by the challan / proforma letterhead page.
+    const left = 42.0;
+    const right = 42.0;
+    const top = 122.0;
+    const bottom = 52.0;
+    const inset = 6.0;
+    final contentW = pageW - left - right;
 
     return pw.SizedBox(
       width: pageW,
       height: pageH,
       child: pw.Stack(
         children: [
-          // Decorative top green bars (with the central gap) + grey rule.
+          // Company letterhead pad, same as the challan and proforma invoice.
+          _pos(
+            left: 0,
+            top: 0,
+            width: pageW,
+            height: pageH,
+            child: pw.Image(letterhead, fit: pw.BoxFit.fill),
+          ),
+          // Quotation content placed in the blank body area of the letterhead.
           _pos(
             left: left,
-            top: 58.5,
-            width: 372.5,
-            height: 18.5,
-            child: _fill(_green),
-          ),
-          _pos(
-            left: 469,
-            top: 58.5,
-            width: contentW - (469 - left),
-            height: 18.5,
-            child: _fill(_green),
-          ),
-          _pos(
-            left: left,
-            top: 84,
+            top: top + inset,
             width: contentW,
-            height: 3.5,
-            child: _fill(_greyLine),
-          ),
-          // Decorative bottom grey rule + green bar.
-          _pos(
-            left: left,
-            top: 794.5,
-            width: contentW,
-            height: 3.5,
-            child: _fill(_greyLine),
-          ),
-          _pos(
-            left: left,
-            top: 805,
-            width: contentW,
-            height: 18.5,
-            child: _fill(_green),
-          ),
-          // Oxen logo (wordmark).
-          if (logo != null)
-            _pos(
-              left: 40,
-              top: 106,
-              width: 132,
-              height: 46,
-              child: pw.Image(
-                logo,
-                fit: pw.BoxFit.contain,
-                alignment: pw.Alignment.centerLeft,
-              ),
-            ),
-          // Quote title + date/no (top-right, starts near the bar gap).
-          _pos(
-            left: 392,
-            top: 53,
-            width: 180,
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  'Quote',
-                  style: pw.TextStyle(
-                    font: pw.Font.helveticaBold(),
-                    fontSize: 23.2,
-                    color: _quoteGrey,
-                  ),
-                ),
-                pw.SizedBox(height: 20),
-                pw.Text(
-                  'Date: ${_date(q.date)}',
-                  style: pw.TextStyle(
-                    font: pw.Font.helvetica(),
-                    fontSize: 10.74,
-                    color: _black,
-                  ),
-                ),
-                pw.SizedBox(height: 2),
-                pw.Text(
-                  'Quote No.: ${q.number}',
-                  style: pw.TextStyle(
-                    font: pw.Font.helvetica(),
-                    fontSize: 10.74,
-                    color: _black,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Company name, address, GSTIN and PAN.
-          _pos(
-            left: 29,
-            top: 178,
-            width: 330,
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  company.name,
-                  style: pw.TextStyle(
-                    font: pw.Font.helveticaBold(),
-                    fontSize: 11.6,
-                    color: _black,
-                  ),
-                ),
-                pw.SizedBox(height: 2),
-                pw.Text(
-                  company.address,
-                  style: pw.TextStyle(
-                    font: pw.Font.helvetica(),
-                    fontSize: 10.74,
-                    color: _black,
-                  ),
-                ),
-                pw.SizedBox(height: 2),
-                pw.Text(
-                  'GSTIN : ${company.gstin}',
-                  style: pw.TextStyle(
-                    font: pw.Font.helvetica(),
-                    fontSize: 10.74,
-                    color: _black,
-                  ),
-                ),
-                pw.SizedBox(height: 1),
-                pw.Text(
-                  'PAN : $pan',
-                  style: pw.TextStyle(
-                    font: pw.Font.helvetica(),
-                    fontSize: 10.74,
-                    color: _black,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Billing + Shipping address blocks.
-          _pos(
-            left: 24.5,
-            top: 292,
-            width: 368,
-            child: _addressBlock('Billing Address', q.billTo),
-          ),
-          _pos(
-            left: 397,
-            top: 292,
-            width: 180,
-            child: _addressBlock('Shipping Address', q.shipTo),
-          ),
-          // Table + totals + bank details + thank-you (flows below the table).
-          _pos(
-            left: left,
-            top: 361,
-            width: contentW,
+            height: pageH - top - bottom - inset,
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
+                // Quote title + date/no (top-right, as in the quotation format).
+                pw.Align(
+                  alignment: pw.Alignment.topRight,
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        'Quote',
+                        style: pw.TextStyle(
+                          font: pw.Font.helveticaBold(),
+                          fontSize: 23.2,
+                          color: _quoteGrey,
+                        ),
+                      ),
+                      pw.SizedBox(height: 16),
+                      pw.Text(
+                        'Date: ${_date(q.date)}',
+                        style: pw.TextStyle(
+                          font: pw.Font.helvetica(),
+                          fontSize: 10.74,
+                          color: _black,
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        'Quote No.: ${q.number}',
+                        style: pw.TextStyle(
+                          font: pw.Font.helvetica(),
+                          fontSize: 10.74,
+                          color: _black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                pw.SizedBox(height: 12),
+                // Billing + Shipping address blocks.
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Expanded(
+                      flex: 368,
+                      child: _addressBlock('Billing Address', q.billTo),
+                    ),
+                    pw.SizedBox(width: 12),
+                    pw.Expanded(
+                      flex: 180,
+                      child: _addressBlock('Shipping Address', q.shipTo),
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 12),
                 _itemsTable(q),
                 pw.SizedBox(height: 10),
                 _totals(q),
@@ -277,8 +187,6 @@ class QuotationPdfService {
     top: top,
     child: pw.SizedBox(width: width, height: height, child: child),
   );
-
-  static pw.Widget _fill(PdfColor color) => pw.Container(color: color);
 
   static pw.Widget _addressBlock(String label, ChallanParty party) {
     final regular = pw.TextStyle(

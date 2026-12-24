@@ -324,3 +324,6 @@ Client-requested general quotation for solar products (not tied to stock).
       (`sample-quotation.pdf`, `sample-quotation-mixed-gst-revised.pdf`).
 - [x] `flutter analyze` clean; `flutter test` → **79 pass**.
 - [x] Client approved the sample quotation format; released as **v1.0.15**.
+- [x] Quotation PDF now prints on the same company letterhead pad
+      (`assets/brand/letterhead.jpg`) as the delivery challan and proforma
+      invoice, keeping the quotation body format; released as **v1.0.16**.
