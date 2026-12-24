@@ -63,6 +63,19 @@ class _QuotationListScreenState extends ConsumerState<QuotationListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!canViewQuotations(ref)) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(title: const Text('Quotations')),
+        body: const SafeArea(
+          child: EmptyState(
+            icon: Icons.lock_outline_rounded,
+            title: 'No access',
+            message: 'You do not have permission to view quotations.',
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final all = ref.watch(quotationsProvider);
     final list = _apply(all);

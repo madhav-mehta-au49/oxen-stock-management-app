@@ -297,5 +297,30 @@ Client-requested general quotation for solar products (not tied to stock).
       Grand Total, hardcoded Kotak Mahindra Bank details, thank-you note.
 - [x] `flutter analyze` clean; `flutter test` → **79 pass** (quotation model,
       totals, PDF, plus mobile layout for list/form/revise/preview).
-- [ ] Deploy `firestore.rules` (`--project oxen-stock-management`).
+- [x] Deploy `firestore.rules` (`--project oxen-stock-management`).
 - [ ] Device QA + release build.
+
+## Quotation review fixes (after v1.0.14 feedback)
+
+- [x] **Quotation PDF format** rebuilt to match the client's reference: green
+      top/bottom bars + grey rules, Oxen wordmark logo (`assets/brand/oxen_logo.png`),
+      big grey "Quote" + Quote Date/No top-right, company name/address/GSTIN/PAN
+      block, Billing/Shipping address blocks, grey-header table with grey
+      alternating row, per-line GST % + GST Amt columns, Taxable/CGST+SGST
+      (or Total GST when mixed)/Total, bank details, thank-you line.
+- [x] **Bank details** moved into `CompanyProfile` + admin-only Company profile
+      Settings editor (A/C name, A/C no., bank, IFSC, branch); defaults = ICICI
+      details; quotation PDF/preview use them.
+- [x] **Company profile section** hidden from non-admins (UI) and `meta/company`
+      writes restricted to admins in rules (`meta/counters` remains open for
+      numbering).
+- [x] **View permissions**: added `challanView`, `piView`, `quotationView`;
+      sections hidden (bottom tabs + dashboard tile) when the user has neither
+      view nor action permission; list screens guard with "No access"; proforma
+      gating aligned (view/create/edit/delete/convert).
+- [x] **Creator scoping**: non-admins see only their own challans, proforma
+      invoices and quotations; admins see all.
+- [x] Re-generated sample quotation PDFs for client format check
+      (`sample-quotation.pdf`, `sample-quotation-mixed-gst-revised.pdf`).
+- [x] `flutter analyze` clean; `flutter test` → **79 pass**.
+- [x] Client approved the sample quotation format; released as **v1.0.15**.

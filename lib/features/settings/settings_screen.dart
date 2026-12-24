@@ -191,45 +191,77 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 24),
-            SectionHeader(
-              title: 'Company profile',
-              actionLabel: canSettings ? 'Edit' : null,
-              onAction: canSettings
-                  ? () => _editCompany(context, ref, company)
-                  : null,
-            ),
-            AppCard(
-              child: Column(
-                children: [
-                  _companyRow(
-                    context,
-                    Icons.business_rounded,
-                    'Business name',
-                    company.name,
-                  ),
-                  _companyRow(
-                    context,
-                    Icons.receipt_long_rounded,
-                    'GSTIN',
-                    company.gstin,
-                  ),
-                  _companyRow(
-                    context,
-                    Icons.phone_rounded,
-                    'Phone',
-                    company.phone,
-                  ),
-                  _companyRow(
-                    context,
-                    Icons.location_on_rounded,
-                    'Address',
-                    company.address,
-                    last: true,
-                  ),
-                ],
+            if (isAdmin) ...[
+              const SizedBox(height: 24),
+              SectionHeader(
+                title: 'Company profile',
+                actionLabel: canSettings ? 'Edit' : null,
+                onAction: canSettings
+                    ? () => _editCompany(context, ref, company)
+                    : null,
               ),
-            ),
+              AppCard(
+                child: Column(
+                  children: [
+                    _companyRow(
+                      context,
+                      Icons.business_rounded,
+                      'Business name',
+                      company.name,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.receipt_long_rounded,
+                      'GSTIN',
+                      company.gstin,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.phone_rounded,
+                      'Phone',
+                      company.phone,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.location_on_rounded,
+                      'Address',
+                      company.address,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.account_balance_rounded,
+                      'A/C name',
+                      company.bankAccountName,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.numbers_rounded,
+                      'A/C no.',
+                      company.bankAccountNo,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.account_balance_outlined,
+                      'Bank',
+                      company.bankName,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.confirmation_number_outlined,
+                      'IFSC code',
+                      company.bankIfsc,
+                    ),
+                    _companyRow(
+                      context,
+                      Icons.store_rounded,
+                      'Branch',
+                      company.bankBranch,
+                      last: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             if (isAdmin) ...[
               const SectionHeader(title: 'Administration'),
@@ -484,11 +516,18 @@ class SettingsScreen extends ConsumerWidget {
     final address = TextEditingController(text: current.address);
     final phone = TextEditingController(text: current.phone);
     final gstin = TextEditingController(text: current.gstin);
+    final bankAccountName = TextEditingController(
+      text: current.bankAccountName,
+    );
+    final bankAccountNo = TextEditingController(text: current.bankAccountNo);
+    final bankName = TextEditingController(text: current.bankName);
+    final bankIfsc = TextEditingController(text: current.bankIfsc);
+    final bankBranch = TextEditingController(text: current.bankBranch);
 
     final saved = await AppSheet.show<bool>(
       context,
       title: 'Edit company profile',
-      subtitle: 'Shown on the challan letter pad and app',
+      subtitle: 'Shown on the quotation / challan letter pad and app',
       builder: (sheetContext) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -509,6 +548,18 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           AppTextField(controller: gstin, label: 'GSTIN'),
+          const SizedBox(height: 20),
+          Text('Bank details', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 12),
+          AppTextField(controller: bankAccountName, label: 'A/C name'),
+          const SizedBox(height: 14),
+          AppTextField(controller: bankAccountNo, label: 'A/C no.'),
+          const SizedBox(height: 14),
+          AppTextField(controller: bankName, label: 'Bank'),
+          const SizedBox(height: 14),
+          AppTextField(controller: bankIfsc, label: 'IFSC code'),
+          const SizedBox(height: 14),
+          AppTextField(controller: bankBranch, label: 'Branch'),
           const SizedBox(height: 18),
           AppButton(
             label: 'Save company profile',
@@ -527,6 +578,11 @@ class SettingsScreen extends ConsumerWidget {
         address: address.text.trim(),
         phone: phone.text.trim(),
         gstin: gstin.text.trim(),
+        bankAccountName: bankAccountName.text.trim(),
+        bankAccountNo: bankAccountNo.text.trim(),
+        bankName: bankName.text.trim(),
+        bankIfsc: bankIfsc.text.trim(),
+        bankBranch: bankBranch.text.trim(),
       ),
     );
     if (!context.mounted) return;

@@ -119,6 +119,18 @@ class _ProformaListScreenState extends ConsumerState<ProformaListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!canViewProformas(ref)) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: const EmptyState(
+            icon: Icons.lock_outline_rounded,
+            title: 'No access',
+            message: 'You do not have permission to view proforma invoices.',
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final all = ref.watch(proformasProvider);
     final canCreate = can(ref, 'piCreate');

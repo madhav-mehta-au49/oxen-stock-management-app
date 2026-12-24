@@ -21,8 +21,8 @@
 
 ### Permission keys
 `itemCreate, itemEdit, itemDelete, viewPrices, stockIn, stockOut, challanCreate,
-challanEdit, challanDelete, allowNegativeStock, piCreate, piEdit, piDelete,
-piConvert, quotationCreate, quotationEdit, quotationDelete,
+challanEdit, challanDelete, allowNegativeStock, challanView, piCreate, piEdit, piDelete,
+piConvert, piView, quotationCreate, quotationEdit, quotationDelete, quotationView,
 customerCreate, customerEdit, customerDelete, categoryCreate,
 categoryEdit, categoryDelete, settingsChange`.
 
@@ -105,6 +105,19 @@ For the first cut (a small trusted team) the policy is:
 - `quotations` create by `quotationCreate`, update (revise) by `quotationEdit`,
   delete by `quotationDelete`; `quotationProducts` write by `quotationCreate`/
   `quotationEdit`, delete by `quotationDelete`. Both readable by any active user.
+- `meta/company` (company profile + bank details) is writable by **admins only**
+  (UI section also hidden from non-admins); `meta/counters` stays writable by any
+  active user for document numbering.
+
+### View permissions & visibility (app-level)
+- `challanView`, `piView`, `quotationView` control whether the Challans,
+  Proforma and Quotations sections appear at all (bottom tab, dashboard tile).
+  A user with any action permission in a module (create/edit/delete/convert)
+  also sees that module's view. Otherwise the tab/tile is hidden and the list
+  screen shows "No access".
+- **Creator scoping:** non-admins only see challans, proforma invoices and
+  quotations they created (`createdBy == their email`); admins see all users'
+  documents. (Applied in the providers for the user's session.)
 - `categories` / `customers` create/edit/delete are gated by the matching
   permission; `transactions` + `meta` are open to any **active** employee.
 - `auditLog` is **append-only** (create allowed, update/delete denied).

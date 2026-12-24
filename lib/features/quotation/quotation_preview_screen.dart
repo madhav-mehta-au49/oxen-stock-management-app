@@ -291,18 +291,26 @@ class _QuotationPreviewScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bank Details', style: theme.textTheme.titleSmall),
+                  Text('Bank Details-', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 6),
                   Text(
-                    QuotationPdfService.bankName,
+                    'A/C Name: ${_company.bankAccountName}',
                     style: theme.textTheme.bodySmall,
                   ),
                   Text(
-                    'A/C : ${QuotationPdfService.bankAccount}',
+                    'A/C NO: ${_company.bankAccountNo}',
                     style: theme.textTheme.bodySmall,
                   ),
                   Text(
-                    'IFSC : ${QuotationPdfService.bankIfsc}',
+                    'BANK: ${_company.bankName}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    'IFSC CODE: ${_company.bankIfsc}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    'Branch: ${_company.bankBranch}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],

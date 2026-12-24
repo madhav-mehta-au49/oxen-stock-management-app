@@ -112,6 +112,18 @@ class _ChallanListScreenState extends ConsumerState<ChallanListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!canViewChallans(ref)) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: const EmptyState(
+            icon: Icons.lock_outline_rounded,
+            title: 'No access',
+            message: 'You do not have permission to view challans.',
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final all = ref.watch(stockProvider).challans;
     final canCreate = can(ref, 'challanCreate');

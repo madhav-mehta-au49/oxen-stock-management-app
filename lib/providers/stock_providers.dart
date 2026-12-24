@@ -85,10 +85,24 @@ class StockNotifier extends Notifier<StockState> {
     final txns =
         ref.watch(transactionsStreamProvider).value ??
         const <StockTransaction>[];
-    final challans =
+    final profile = ref.watch(userProfileProvider).valueOrNull;
+    final isAdmin = profile?.isAdmin ?? false;
+    final email = ref.watch(authStateProvider).value?.email;
+    final allChallans =
         ref.watch(challansStreamProvider).value ?? const <Challan>[];
-    final proformas =
+    final allProformas =
         ref.watch(proformasStreamProvider).value ?? const <Proforma>[];
+    // Non-admins only see the challans / proformas they created; admins see all.
+    final challans = isAdmin
+        ? allChallans
+        : (email == null
+              ? const <Challan>[]
+              : allChallans.where((c) => c.createdBy == email).toList());
+    final proformas = isAdmin
+        ? allProformas
+        : (email == null
+              ? const <Proforma>[]
+              : allProformas.where((p) => p.createdBy == email).toList());
     return StockState(
       items: items,
       transactions: txns,

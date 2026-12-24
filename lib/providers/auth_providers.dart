@@ -29,6 +29,39 @@ final allUsersProvider = StreamProvider<List<AppUser>>(
 bool can(WidgetRef ref, String permission) =>
     ref.watch(userProfileProvider).valueOrNull?.can(permission) ?? false;
 
+bool _canAny(WidgetRef ref, List<String> permissions) {
+  final p = ref.watch(userProfileProvider).valueOrNull;
+  if (p == null) return false;
+  for (final perm in permissions) {
+    if (p.can(perm)) return true;
+  }
+  return false;
+}
+
+/// Section visibility: explicit view permission OR any action permission in
+/// that module (so e.g. a user who can create challans can also view them).
+bool canViewChallans(WidgetRef ref) => _canAny(ref, const [
+  'challanView',
+  'challanCreate',
+  'challanEdit',
+  'challanDelete',
+]);
+
+bool canViewProformas(WidgetRef ref) => _canAny(ref, const [
+  'piView',
+  'piCreate',
+  'piEdit',
+  'piDelete',
+  'piConvert',
+]);
+
+bool canViewQuotations(WidgetRef ref) => _canAny(ref, const [
+  'quotationView',
+  'quotationCreate',
+  'quotationEdit',
+  'quotationDelete',
+]);
+
 /// Runs once per signed-in session: ensures the user profile doc and seeds the
 /// company profile if the database is empty.
 final appBootstrapProvider = FutureProvider<void>((ref) async {

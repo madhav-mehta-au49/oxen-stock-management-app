@@ -71,8 +71,11 @@
 
 ### `meta` (system documents)
 - `meta/counters` — `{ challanYear, challanSeq, piYear, piSeq, qtYear, qtSeq }` for atomic challan + proforma + quotation numbering.
-- `meta/company` — `{ name, tagline, address, phone, gstin, letterheadEnabled }`
-  (drives challan PDF + Settings "Company profile").
+- `meta/company` — `{ name, tagline, address, phone, gstin, bankAccountName,
+  bankAccountNo, bankName, bankIfsc, bankBranch }` (drives PDFs + Settings
+  "Company profile"; admin-only). Manuscript bank defaults: A/C name
+  `OXEN ENERGIES`, A/C no. `777705799555`, bank `ICICI BANK`, IFSC `ICIC0004675`,
+  branch `GREENCITY, JAMNAGAR`.
 
 ### `settings` (per user, optional)
 - **Document id:** Auth `uid`.

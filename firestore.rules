@@ -114,10 +114,10 @@ service cloud.firestore {
       allow delete: if hasPerm('quotationDelete');
     }
 
-    // System docs: counters + company profile.
+    // System docs: counters (any active user) + company profile (admins only).
     match /meta/{doc} {
       allow read: if isActive();
-      allow write: if isActive();
+      allow write: if isActive() && (doc == 'counters' || isAdmin());
     }
 
     // Stock categories (GST lives on the category).

@@ -164,9 +164,26 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.watch(appBootstrapProvider);
     ref.listen<List<StockItem>>(itemsProvider, _handleLowStock);
 
+    final showChallans = canViewChallans(ref);
+    final showProformas = canViewProformas(ref);
+
+    // Bottom-bar entries mapped to their stable page index (so dashboard
+    // navigation indices never shift when a tab is hidden by permissions).
+    final entries = <({int index, IconData icon, String label})>[
+      (index: 0, icon: Icons.dashboard_rounded, label: 'Home'),
+      (index: 1, icon: Icons.inventory_2_rounded, label: 'Stock'),
+      if (showChallans)
+        (index: 2, icon: Icons.receipt_long_rounded, label: 'Challan'),
+      if (showProformas)
+        (index: 3, icon: Icons.request_quote_rounded, label: 'Proforma'),
+      (index: 4, icon: Icons.people_rounded, label: 'Customers'),
+      (index: 5, icon: Icons.settings_rounded, label: 'More'),
+    ];
+    final activeIndex = entries.any((e) => e.index == _index) ? _index : 0;
+
     return Scaffold(
       body: IndexedStack(
-        index: _index,
+        index: activeIndex,
         children: [
           DashboardScreen(onNavigate: goTo),
           const StockListScreen(),
@@ -176,25 +193,25 @@ class _AppShellState extends ConsumerState<AppShell> {
           const SettingsScreen(),
         ],
       ),
-      bottomNavigationBar: _BottomBar(index: _index, onChanged: goTo),
+      bottomNavigationBar: _BottomBar(
+        entries: entries,
+        index: activeIndex,
+        onChanged: goTo,
+      ),
     );
   }
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.index, required this.onChanged});
+  const _BottomBar({
+    required this.entries,
+    required this.index,
+    required this.onChanged,
+  });
 
+  final List<({int index, IconData icon, String label})> entries;
   final int index;
   final ValueChanged<int> onChanged;
-
-  static const _items = [
-    (Icons.dashboard_rounded, 'Home'),
-    (Icons.inventory_2_rounded, 'Stock'),
-    (Icons.receipt_long_rounded, 'Challan'),
-    (Icons.request_quote_rounded, 'Proforma'),
-    (Icons.people_rounded, 'Customers'),
-    (Icons.settings_rounded, 'More'),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -216,10 +233,10 @@ class _BottomBar extends StatelessWidget {
           height: 68,
           child: Row(
             children: [
-              for (var i = 0; i < _items.length; i++)
+              for (final e in entries)
                 Expanded(
                   child: InkWell(
-                    onTap: () => onChanged(i),
+                    onTap: () => onChanged(e.index),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -230,30 +247,30 @@ class _BottomBar extends StatelessWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: i == index
+                            color: e.index == index
                                 ? AppColors.primarySoft
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
-                            _items[i].$1,
+                            e.icon,
                             size: 20,
-                            color: i == index
+                            color: e.index == index
                                 ? AppColors.primaryDeep
                                 : AppColors.textMuted,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _items[i].$2,
+                          e.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 9.5,
-                            color: i == index
+                            color: e.index == index
                                 ? AppColors.textPrimary
                                 : AppColors.textMuted,
-                            fontWeight: i == index
+                            fontWeight: e.index == index
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                           ),

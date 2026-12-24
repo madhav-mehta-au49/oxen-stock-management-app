@@ -155,49 +155,51 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     const SizedBox(height: 22),
                   ],
-                  const SizedBox(height: 14),
-                  AppCard(
-                    onTap: () => _open((_) => const QuotationListScreen()),
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: AppColors.warningSoft,
-                            borderRadius: BorderRadius.circular(12),
+                  if (canViewQuotations(ref)) ...[
+                    const SizedBox(height: 14),
+                    AppCard(
+                      onTap: () => _open((_) => const QuotationListScreen()),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: AppColors.warningSoft,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.request_quote_outlined,
+                              color: AppColors.warning,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.request_quote_outlined,
-                            color: AppColors.warning,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Quotations',
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Create, revise & share quotes',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Quotations',
-                                style: theme.textTheme.titleSmall,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Create, revise & share quotes',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textMuted,
                           ),
-                        ),
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          color: AppColors.textMuted,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 22),
+                    const SizedBox(height: 22),
+                  ],
                   if (lowStock.isNotEmpty) ...[
                     _LowStockBanner(
                       items: lowStock,

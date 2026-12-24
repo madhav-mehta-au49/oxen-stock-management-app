@@ -148,9 +148,18 @@ void main() {
     expect(uniform.length, greaterThan(1000));
   });
 
-  test('bank details and PAN constants match the quote format', () {
-    expect(QuotationPdfService.pan, 'CIGPS7859K');
-    expect(QuotationPdfService.bankAccount, '8866699444');
-    expect(QuotationPdfService.bankIfsc, 'KKBK0000829');
-  });
+  test(
+    'bank details come from the company profile with the expected defaults',
+    () {
+      expect(QuotationPdfService.pan, 'CIGPS7859K');
+      const c = CompanyProfile.fallback;
+      expect(c.bankAccountName, 'OXEN ENERGIES');
+      expect(c.bankAccountNo, '777705799555');
+      expect(c.bankName, 'ICICI BANK');
+      expect(c.bankIfsc, 'ICIC0004675');
+      expect(c.bankBranch, contains('GREENCITY'));
+      final back = CompanyProfile.fromMap(const {'name': 'Oxen Energies'});
+      expect(back.bankAccountNo, '777705799555');
+    },
+  );
 }

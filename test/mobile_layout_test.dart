@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:oxen_solar_stock/core/theme/app_theme.dart';
 import 'package:oxen_solar_stock/models/app_notification.dart';
 import 'package:oxen_solar_stock/models/challan.dart';
+import 'package:oxen_solar_stock/models/company_profile.dart';
 import 'package:oxen_solar_stock/models/proforma.dart';
 import 'package:oxen_solar_stock/models/quotation.dart';
 import 'package:oxen_solar_stock/models/stock_item.dart';
@@ -15,6 +16,7 @@ import 'package:oxen_solar_stock/models/stock_transaction.dart';
 import 'package:oxen_solar_stock/providers/auth_providers.dart';
 import 'package:oxen_solar_stock/providers/notification_providers.dart';
 import 'package:oxen_solar_stock/providers/quotation_providers.dart';
+import 'package:oxen_solar_stock/providers/settings_providers.dart';
 import 'package:oxen_solar_stock/providers/stock_providers.dart';
 import 'package:oxen_solar_stock/features/auth/login_screen.dart';
 import 'package:oxen_solar_stock/features/challan/challan_form_screen.dart';
@@ -75,6 +77,9 @@ void main() {
           ),
           quotationsStreamProvider.overrideWith(
             (ref) => Stream.value(const <Quotation>[]),
+          ),
+          companyProfileProvider.overrideWith(
+            (ref) => Stream.value(CompanyProfile.fallback),
           ),
           notificationsProvider.overrideWith(
             (ref) => Stream.value(const <AppNotification>[]),
